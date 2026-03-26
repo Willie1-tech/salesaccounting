@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$ Sales Accounting - Home</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Slideshow background */
+    .slideshow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: #111;
+    }
+    .slideshow img{
+      position: absolute;
+      left:0;top:0;width:100%;height:100%;object-fit:cover;
+      opacity:0;transition:opacity 1s ease-in-out;
+      will-change:opacity;
+    }
+    .slideshow img.active{ opacity:1 }
+
+    /* small overlay to darken background for readability */
+    .slideshow::after{ content:''; position: absolute; inset:0; background: rgba(0,0,0,0.35); pointer-events:none }
+
+    /* Ensure main content sits above slideshow */
+    .content-with-sidebar{ position:relative; z-index:1 }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      header {
+        padding: 10px 12px !important;
+        gap: 10px !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 8px !important;
+        flex-direction: column;
+        align-items: flex-start !important;
+      }
+    }
+  </style>
+  
+</head>
+<body>
+  <!-- Header with logo -->
+  <header style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3); flex-wrap: wrap; width: 100%; box-sizing: border-box;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <img src="logo.svg" alt="Sales Accounting Logo" style="width: 35px; height: 35px; max-width: 100%;" />
+      <h1 style="margin: 0; font-size: clamp(1rem, 3vw, 1.5rem); font-weight: 600; color: #ffdf6c; letter-spacing: 1px; white-space: nowrap;">Sales Accounting</h1>
+    </div>
+    <button id="logoutBtn" style="background: #0ec43f; color: white; border: none; border-radius: 8px; padding: 8px 15px; cursor: pointer; font-size: clamp(12px, 2vw, 14px); font-weight: 600; white-space: nowrap;">Logout</button>
+  </header>
+
+  <!-- Fullscreen background slideshow -->
+  <div class="slideshow" aria-hidden="true"></div>
+    <!-- Hamburger toggle -->
+    <button id="sidebarToggle" class="hamburger" aria-label="Toggle navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  <!-- Left navigation panel -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <button class="nav-btn" id="btnHome">🏠 Home</button>
+    <button class="nav-btn" id="btnAddSales">➕ Add Sales</button>
+    <button class="nav-btn" id="btnRecords">📄 Records</button>
+    <button class="nav-btn" id="btnManageUsers" style="display:none">👥 Manage Users</button>
+  </aside>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+
+  // Redirect if no user is logged in
+  if (!currentUser) {
+    alert("Please log in first!");
+    location.href = "login.html";
+    return;
+  }
+
+  // Handle logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    if (confirm("Are you sure you want to log out?")) {
+      sessionStorage.removeItem("currentUser");
+      alert("You have been logged out.");
+      location.href = "login.html";
+    }
+  });
+});
+</script>
+
+<script>
+// Wire sidebar buttons and control Manage Users visibility based on role
+document.addEventListener('DOMContentLoaded', function () {
+  const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+  const btnHome = document.getElementById('btnHome');
+  const btnAdd = document.getElementById('btnAddSales');
+  const btnRecords = document.getElementById('btnRecords');
+  const btnManage = document.getElementById('btnManageUsers');
+
+  if (btnHome) btnHome.addEventListener('click', () => location.href = 'index.html');
+  if (btnAdd) btnAdd.addEventListener('click', () => location.href = 'add-sales.html');
+  if (btnRecords) btnRecords.addEventListener('click', () => location.href = 'records.html');
+  if (btnManage) btnManage.addEventListener('click', () => location.href = 'manage-users.html');
+
+  // Determine admin status by consulting the authoritative `users` array
+  // (keeps behavior consistent with manage-users.html which stores roles there).
+  const users = JSON.parse(localStorage.getItem('users')) || [];
+  let isAdmin = false;
+  if (cur && cur.username) {
+    // prefer the role stored in users (case-insensitive match)
+    const match = users.find(u => String(u.username).toLowerCase() === String(cur.username).toLowerCase());
+    if (match) {
+      isAdmin = match.role === 'admin';
+    } else {
+      // fallback to currentUser.role if users array doesn't contain the user
+      isAdmin = cur.role === 'admin';
+    }
+  }
+
+  if (btnManage) {
+    btnManage.style.display = isAdmin ? 'block' : 'none';
+  }
+
+  // Hide the nav button for the current page so the user doesn't see a button to navigate to the page they're already on
+  try{
+    const page = (location.pathname || '').split('/').pop() || 'index.html';
+    const mapping = { 'add-sales.html': 'btnAddSales', 'records.html': 'btnRecords', 'manage-users.html': 'btnManageUsers', 'index.html': 'btnHome' };
+    const hideId = mapping[page];
+    if(hideId){ const el = document.getElementById(hideId); if(el) el.style.display = 'none'; }
+  }catch(e){}
+});
+</script>
+
+<script>
+// Sidebar toggle behavior (hamburger)
+document.addEventListener('DOMContentLoaded', function () {
+  const toggle = document.getElementById('sidebarToggle');
+  if (!toggle) return;
+  const body = document.body;
+  // Initialize from persisted state
+  try{
+    const stored = sessionStorage.getItem('sidebarCollapsed');
+    const initCollapsed = stored === 'true';
+    if(initCollapsed){ body.classList.add('sidebar-collapsed'); toggle.classList.add('active'); }
+  }catch(e){}
+
+  toggle.addEventListener('click', function () {
+    const isCollapsed = body.classList.toggle('sidebar-collapsed');
+    toggle.classList.toggle('active', isCollapsed);
+    try{ sessionStorage.setItem('sidebarCollapsed', isCollapsed ? 'true' : 'false'); }catch(e){}
+  });
+});
+</script>
+
+<script>
+// Position the sidebar toggle slightly below the header dynamically
+document.addEventListener('DOMContentLoaded', function(){
+  const toggle = document.getElementById('sidebarToggle');
+  const header = document.querySelector('header');
+  if(!toggle || !header) return;
+
+  function placeToggle(){
+    const rect = header.getBoundingClientRect();
+    // place 8px below header's bottom (account for page scroll)
+    const top = rect.bottom + 8 + window.scrollY;
+    toggle.style.position = 'absolute';
+    toggle.style.top = top + 'px';
+    // keep it near the left edge but not overlapping
+    toggle.style.left = '12px';
+    toggle.style.zIndex = 1001;
+  }
+
+  placeToggle();
+  // adjust on resize and when scrolling (in case header becomes sticky)
+  window.addEventListener('resize', placeToggle);
+  window.addEventListener('scroll', placeToggle);
+});
+</script>
+
+
+            <script>
+                // Build nav dynamically. Do NOT redirect if user is not logged in.
+                (function(){
+                    try{
+                        // Navigation menu removed
+                    } catch(e) {
+                        console.error('Error in nav setup:', e);
+                    }
+                })();
+            </script>
+
+
+        <div class="content-with-sidebar">
+          <!-- Hero Section -->
+          <section>
+              <h2>Welcome to Daily Sales Accounting</h2>
+              <p>Track and manage your product sales easily — day by day.</p>
+          </section>
+
+          <!-- Main Content -->
+          <main>
+              <h3>Stay Organized with Your Daily Sales</h3>
+              <p>This system helps you record, review, and manage product sales quickly. 
+              Add your daily sales details and view your total sales records anytime.</p>
+
+              <ul>
+                  <li>✅ Record new sales transactions</li>
+                  <li>📊 View all daily records in one place</li>
+                  <li>🧾 Keep your accounting simple and accurate</li>
+              </ul>
+
+              <p><button id="getStartedBtn" class="btn" style="background: #007bff; color: white; padding: 8px 15px; font-size: clamp(12px, 2vw, 14px); border-radius: 8px;">GET STARTED →</button></p>
+      
+          </main>
+
+          <!-- Footer -->
+          <footer>
+              <p>&copy; 2026 Daily Sales Accounting. All rights reserved.</p>
+          </footer>
+        </div>
+    <script>
+      // Background slideshow for index.html
+      (function(){
+        const images = [
+          'CA wallpaper 4k.jpg',
+          'Accounting Aesthetic.jpg',
+          'Stack of Taxation Files_ A stack of taxation files….jpg',
+          'Accounting, Financial Statements, Bookkeeping….jpg'
+        ];
+        const container = document.querySelector('.slideshow');
+        if(!container) return;
+        const imgs = [];
+        images.forEach((name, i)=>{
+          const img = document.createElement('img');
+          // use encodeURI to handle spaces and commas
+          img.src = encodeURI(name);
+          img.alt = name;
+          if(i===0) img.classList.add('active');
+          container.appendChild(img);
+          imgs.push(img);
+        });
+        let idx = 0;
+        const interval = 5000; // 5s
+        setInterval(()=>{
+          const next = (idx + 1) % imgs.length;
+          imgs[idx].classList.remove('active');
+          imgs[next].classList.add('active');
+          idx = next;
+        }, interval);
+      })();
+    </script>
+      <script>
+        // Wire the Get Started button
+        document.addEventListener('DOMContentLoaded', function(){
+          const btn = document.getElementById('getStartedBtn');
+          if(btn) btn.addEventListener('click', ()=> location.href = 'add-sales.html');
+        });
+      </script>
+</body>
+</html>
+

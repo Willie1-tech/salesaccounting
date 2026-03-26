@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>$ Sales Accounting - Records</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      background: #f5f7fa;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    header {
+      background: #007bff;
+      color: #fff;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      box-sizing: border-box;
+      flex-wrap: wrap;
+    }
+    
+    header img {
+      width: 35px;
+      height: 35px;
+    }
+    
+    header h1 {
+      margin: 0;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      white-space: nowrap;
+    }
+    
+    main {
+      padding: 15px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+    
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    
+    th {
+      background: #007bff;
+      color: #fff;
+    }
+    
+    #salesTable td { 
+      color: #222; 
+    }
+    
+    tr:nth-child(even) {
+      background: #f2f2f2;
+    }
+    
+    #controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    
+    #downloadPDF {
+      background: #28a745;
+      color: #fff;
+    }
+    
+    #clearBtn {
+      background: #dc3545;
+      color: #fff;
+    }
+    
+    #totalRevenue {
+      margin-top: 12px;
+      font-weight: 700;
+      color: #6a32db;
+      font-size: 1rem;
+    }
+    
+    .note {
+      color: #4d4747;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Hamburger styling */
+    .hamburger {
+      position: fixed;
+      left: 16px;
+      top: calc(var(--header-height, 50px) / 2);
+      transform: translateY(-50%);
+      width: 44px;
+      height: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px;
+      z-index: 110;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 3px;
+      background: #fff;
+      border-radius: 3px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* Sidebar styling */
+    .sidebar {
+      position: fixed;
+      left: 20px;
+      top: 70px;
+      width: 200px;
+      background: rgba(6, 43, 193, 0.04);
+      padding: 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar .nav-btn {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    body.sidebar-collapsed .sidebar {
+      transform: translateX(-280px);
+    }
+      header {
+        padding: 10px;
+        gap: 10px;
+      }
+      header img {
+        width: 30px;
+        height: 30px;
+      }
+      main {
+        padding: 12px;
+      }
+      table {
+        font-size: 0.85rem;
+      }
+      th, td {
+        padding: 6px;
+        font-size: 0.8rem;
+      }
+      button {
+        padding: 6px 10px;
+        font-size: 0.85rem;
+      }
+      #controls {
+        gap: 6px;
+      }
+    
+
+    @media (max-width: 480px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 8px;
+      }
+      header h1 {
+        font-size: 1.1rem;
+      }
+      main {
+        padding: 8px;
+      }
+      table {
+        font-size: 0.75rem;
+      }
+      th, td {
+        padding: 4px;
+        font-size: 0.7rem;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+        font-size: 0.8rem;
+      }
+      #controls {
+        flex-direction: column;
+        gap: 5px;
+      }
+      #totalRevenue {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+  <!-- html2canvas (required by jsPDF html()) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- jsPDF (UMD) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- jsPDF-AutoTable for table pagination and automatic page breaks -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<body>
+  <header style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3); flex-wrap: wrap; width: 100%; box-sizing: border-box;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <img src="logo.svg" alt="Sales Accounting Logo" style="width: 35px; height: 35px; max-width: 100%;" />
+      <h1 style="margin: 0; font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 600; color: #ffdf6c; letter-spacing: 1px; white-space: nowrap;">Sales Records</h1>
+    </div>
+    <button id="logoutBtn" style="background: #0ec43f; color: white; border: none; border-radius: 8px; padding: 8px 15px; cursor: pointer; font-size: clamp(12px, 2vw, 14px); font-weight: 600; white-space: nowrap;">Logout</button>
+  </header>
+    <!-- Hamburger toggle -->
+    <button id="sidebarToggle" class="hamburger" aria-label="Toggle navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  <!-- Left navigation panel -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <button class="nav-btn" id="btnHome">🏠 Home</button>
+    <button class="nav-btn" id="btnAddSales">➕ Add Sales</button>
+    <button class="nav-btn" id="btnRecords">📄 Records</button>
+    <button class="nav-btn" id="btnManageUsers" style="display:none">👥 Manage Users</button>
+  </aside>
+
+<!-- Logout Button -->
+<button id="logoutBtn" style="
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #0ec43f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 14px;
+">
+  Log Out
+</button>
+
+  <div class="content-with-sidebar">
+  <main>
+    <div id="tableWrapper">
+      <div id="userSelector" style="margin-bottom:8px; display:none;">
+        <label for="selectUser">View records for user:</label>
+        <select id="selectUser"></select>
+        <span id="loadStatus" style="margin-left:12px;color:#333;font-size:0.95em"></span>
+      </div>
+      <table id="salesTable">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Number of Products (Before)</th>
+            <th>Number of Products Added</th>
+            <th>Number of Products Sold</th>
+            <th>Cost per Product (KSh)</th>
+            <th>Products Remaining</th>
+            <th>Total Sales Value (KSh)</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="totalRevenue">Total Sales (All Products): KSh 0.00</div>
+
+    <div id="controls">
+      <button id="downloadPDF">Download as PDF</button>
+      <button id="clearBtn">Clear All Records</button>
+      <a href="add-sales.html" style="margin-left:10px;color:#007bff;text-decoration:none">← Back to Add Sales</a>
+    </div>
+
+    <!-- Admin approval modal for destructive actions -->
+    <div id="adminApproveModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999;">
+      <div style="background:#fff; max-width:420px; margin:80px auto; padding:18px; border-radius:6px; color:#222;">
+        <h3 style="margin-top:0">Admin approval required</h3>
+        <p>Enter admin username and password to confirm clearing records.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <input id="adminApproveUser" placeholder="Admin username" style="padding:8px;" />
+          <input id="adminApprovePass" type="password" placeholder="Admin password" style="padding:8px;" />
+          <div id="adminApproveMsg" style="color:#c00;font-size:0.95em;min-height:1.2em"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+            <button id="adminApproveCancel" style="padding:8px 12px;border:none;background:#6c757d;color:#fff;border-radius:4px;">Cancel</button>
+            <button id="adminApproveConfirm" style="padding:8px 12px;border:none;background:#dc3545;color:#fff;border-radius:4px;">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  </div>
+
+  <script>
+    const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+
+// If not logged in, redirect
+if (!currentUser) {
+  alert("Please login first!");
+  location.href = "login.html";
+}
+
+function userKey(ns, username){
+  const uname = encodeURIComponent(String(username || '').toLowerCase() || 'public');
+  return ns + ':' + uname;
+}
+
+// Determine which user's records to show. Admins can choose; regular users see their own.
+const selectEl = document.getElementById('selectUser');
+const userSelectorWrap = document.getElementById('userSelector');
+let selectedUser = (currentUser && currentUser.username) ? currentUser.username : 'public';
+
+if (currentUser.role === 'admin'){
+  // populate users with an "All users" option first
+  const users = JSON.parse(localStorage.getItem('users')) || [];
+  const allOpt = document.createElement('option'); allOpt.value = 'ALL_USERS'; allOpt.textContent = 'All users (aggregate)';
+  selectEl.appendChild(allOpt);
+  users.forEach(u=>{
+    const opt = document.createElement('option'); opt.value = u.username; opt.textContent = u.username + (u.role === 'admin' ? ' (admin)' : '');
+    selectEl.appendChild(opt);
+  });
+  // if no users, still show currentUser as an option
+  if ((users || []).length === 0){
+    const opt = document.createElement('option'); opt.value = selectedUser; opt.textContent = selectedUser; selectEl.appendChild(opt);
+  }
+  userSelectorWrap.style.display = '';
+  // default to All users for admin
+  selectedUser = 'ALL_USERS';
+  selectEl.value = selectedUser;
+  selectEl.addEventListener('change', ()=>{ selectedUser = selectEl.value; loadRecordsFor(selectedUser); });
+}
+
+// Load per-user records or aggregate for ALL_USERS
+function loadRecordsFor(username){
+  if(username === 'ALL_USERS'){
+    // aggregate salesData from every user listed in `users`
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    const aggregated = [];
+    users.forEach(u => {
+      try{
+        const data = JSON.parse(localStorage.getItem(userKey('salesData', u.username)) || sessionStorage.getItem(userKey('salesData', u.username))) || [];
+        // annotate each day's rows with the username for clarity
+        data.forEach(day => {
+          const copy = Object.assign({}, day);
+          copy._username = u.username;
+          aggregated.push(copy);
+        });
+      }catch(e){ }
+    });
+    // also consider any legacy global salesData (fallback)
+    try{
+      const legacy = JSON.parse(localStorage.getItem('salesData') || sessionStorage.getItem('salesData')) || [];
+      legacy.forEach(day => { const c = Object.assign({}, day); c._username = '(legacy)'; aggregated.push(c); });
+    }catch(e){}
+    window._records = aggregated;
+    console.log('records: loaded aggregated', aggregated.length, 'day(s) from', users.map(u=>userKey('salesData',u.username)));
+    const st = document.getElementById('loadStatus'); if(st) st.innerText = `Loaded ${aggregated.length} day(s) from ${users.length} user(s)`;
+    renderTable();
+    return;
+  }
+
+  // normal single-user load
+  const key = userKey('salesData', username);
+  const data = JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key)) || [];
+  window._records = data;
+  console.log('records: loaded', data.length, 'day(s) from key', key);
+  const st2 = document.getElementById('loadStatus'); if(st2) st2.innerText = `Loaded ${data.length} day(s) from ${username}`;
+  renderTable();
+}
+
+// initial load will be performed after DOM elements are initialized (see below)
+    const tbody = document.querySelector('#salesTable tbody');
+    const totalEl = document.getElementById('totalRevenue');
+    const downloadBtn = document.getElementById('downloadPDF');
+    const clearBtn = document.getElementById('clearBtn');
+
+  // Now that DOM elements are available, load the selected user's records
+  loadRecordsFor(selectedUser);
+
+    function fmt(n){
+      const num = Number(n) || 0;
+      return num.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    function computeRowTotal(r){
+      // prefer explicit totalValue, otherwise compute from sold * cost
+      if (r.totalValue !== undefined && r.totalValue !== null && r.totalValue !== "") return Number(r.totalValue);
+      const sold = Number(r.sold || r.productsSold || 0);
+      const cost = Number(r.cost || r.costPerProduct || 0);
+      return sold * cost;
+    }
+
+    function renderTable(){
+      const records = window._records || [];
+      tbody.innerHTML = '';
+      if (!records || records.length === 0){
+        tbody.innerHTML = '<tr><td colspan="8">No records found. Go to Add Sales to enter data.</td></tr>';
+        downloadBtn.style.display = 'none';
+        totalEl.innerText = 'Total Sales (All Products): KSh 0.00';
+        return;
+      }
+
+      // records is an array of day records; flatten rows for display
+      let total = 0;
+      const flattened = [];
+      records.forEach(day => {
+        const date = day.date || day.recordedAt || '';
+        (Array.isArray(day.rows) ? day.rows : []).forEach(r => {
+          const product = r.name || r.product || '';
+          const before = r.before || r.numProducts || 0;
+          const added = r.added || r.productsAdded || 0;
+          const sold = r.sold || r.productsSold || 0;
+          const cost = r.cost || r.costPerProduct || 0;
+          const remaining = r.remaining || r.rem || r.remainingProducts || 0;
+          const rowTotal = computeRowTotal(r);
+          total += Number(rowTotal || 0);
+          flattened.push({ product, before, added, sold, cost, remaining, rowTotal, date });
+        });
+      });
+
+      flattened.forEach(f => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${f.product}</td>
+          <td>${f.before}</td>
+          <td>${f.added}</td>
+          <td>${f.sold}</td>
+          <td>${fmt(f.cost)}</td>
+          <td>${f.remaining}</td>
+          <td>${fmt(f.rowTotal)}</td>
+          <td>${f.date}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      totalEl.innerText = 'Total Sales (All Products): KSh ' + fmt(total);
+      downloadBtn.style.display = '';
+    }
+
+    // initial render already performed by loadRecordsFor
+
+    // Download PDF using jsPDF + AutoTable for correct pagination
+    downloadBtn.addEventListener('click', () => {
+      try {
+        const { jsPDF } = window.jspdf || {};
+        if (!jsPDF) throw new Error('jsPDF not loaded');
+
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+
+        // Prepare columns and rows for autoTable
+        const columns = [
+          'Product',
+          'Before',
+          'Added',
+          'Sold',
+          'Cost (KSh)',
+          'Remaining',
+          'Total (KSh)',
+          'Date'
+        ];
+
+        const rows = (window._records || []).flatMap(day => {
+          return (Array.isArray(day.rows) ? day.rows : []).map(r => {
+            const product = r.product || r.name || '';
+            const before = r.numProducts || r.before || 0;
+            const added = r.productsAdded || r.added || 0;
+            const sold = r.productsSold || r.sold || 0;
+            const cost = r.costPerProduct || r.cost || 0;
+            const remaining = r.remaining || r.rem || r.remainingProducts || 0;
+            const date = day.date || r.date || r.recordedAt || '';
+            const rowTotal = computeRowTotal(r);
+            return [product, before, added, sold, fmt(cost), remaining, fmt(rowTotal), date];
+          });
+        });
+
+        // Determine the username label to display on the PDF
+        const pdfUserLabel = (selectedUser === 'ALL_USERS')
+          ? (currentUser && currentUser.username ? `${currentUser.username} (aggregate)` : 'All Users (aggregate)')
+          : (selectedUser || (currentUser && currentUser.username) || 'Unknown');
+
+        const pageTitle = 'Sales Records';
+        const ts = new Date().toLocaleString();
+
+        doc.setFont('helvetica');
+
+        doc.autoTable({
+          head: [columns],
+          body: rows,
+          startY: 100, // leave extra space for the username header
+          margin: { left: 40, right: 40 },
+          styles: { fontSize: 10 },
+          headStyles: { fillColor: [0, 123, 255], textColor: 255 },
+          didDrawPage: function (data) {
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+
+            // Watermark (long diagonal made by repeating the username)
+            try {
+              // choose a font size proportional to the page width
+              const baseSize = Math.max(40, Math.min(120, Math.floor(pageWidth / 10)));
+              doc.setFontSize(baseSize);
+              // make watermark much lighter (very subtle) so it doesn't interfere with table content
+              // use a light RGB gray value instead of a darker single-channel value
+                // build a single centered watermark with a smaller size
+                doc.setFontSize(48);
+                // very light gray color for subtle watermark
+                doc.setTextColor(220, 220, 220);
+                // center and rotate the watermark for visual effect
+                // use the angle option if available; fallback to unrotated if not
+                try {
+                  doc.text(pdfUserLabel, pageWidth / 2, pageHeight / 2, { align: 'center', angle: 45 });
+                } catch (e) {
+                  // fallback: draw without rotation
+                  doc.text(pdfUserLabel, pageWidth / 2, pageHeight / 2, { align: 'center' });
+                }
+            } catch (e) {
+              // ignore watermark drawing errors
+            }
+
+            // Header: Username (prominent) and page title + timestamp
+            doc.setFontSize(18);
+            doc.setTextColor(0);
+            doc.text(pdfUserLabel, pageWidth / 2, 40, { align: 'center' });
+
+            doc.setFontSize(14);
+            doc.setTextColor(0);
+            doc.text(pageTitle, pageWidth / 2, 60, { align: 'center' });
+
+            doc.setFontSize(10);
+            doc.setTextColor(90);
+            doc.text(ts, 40, 30);
+
+            // Footer: page numbering
+            const pageNumber = data.pageNumber;
+            const pageCount = doc.internal.getNumberOfPages();
+            doc.setFontSize(10);
+            doc.setTextColor(0);
+            doc.text('Page ' + pageNumber + ' of ' + pageCount, pageWidth - 40, pageHeight - 30, { align: 'right' });
+          }
+        });
+
+        doc.save('Sales_Records.pdf');
+      } catch (err) {
+        console.error(err);
+        alert('Error generating PDF: ' + (err.message || err));
+      }
+    });
+
+    // Clear records (salesData for selected user) and refresh — requires admin approval
+    clearBtn.addEventListener('click', () => {
+      openAdminApproval(() => {
+        if (!confirm('Are you sure you want to delete all sales records for the selected user?')) return;
+        if(selectedUser === 'ALL_USERS'){
+          // remove salesData for every user
+          const users = JSON.parse(localStorage.getItem('users')) || [];
+          users.forEach(u => {
+            sessionStorage.removeItem(userKey('salesData', u.username));
+            localStorage.removeItem(userKey('salesData', u.username));
+          });
+          // also remove legacy global key
+          sessionStorage.removeItem('salesData');
+          localStorage.removeItem('salesData');
+        } else {
+          sessionStorage.removeItem(userKey('salesData', selectedUser));
+          localStorage.removeItem(userKey('salesData', selectedUser));
+        }
+        // Clear in-memory array then re-render
+        window._records = [];
+        renderTable();
+      });
+    });
+
+    // Admin-approval helper: shows modal and runs callback when valid admin credentials supplied
+    function openAdminApproval(onApproved){
+      const modal = document.getElementById('adminApproveModal');
+      const userEl = document.getElementById('adminApproveUser');
+      const passEl = document.getElementById('adminApprovePass');
+      const msgEl = document.getElementById('adminApproveMsg');
+      const cancelBtn = document.getElementById('adminApproveCancel');
+      const okBtn = document.getElementById('adminApproveConfirm');
+      if(!modal || !userEl || !passEl || !okBtn || !cancelBtn) {
+        // fallback: if modal not available, just run approval
+        if(confirm('Admin approval required. Continue?')) onApproved();
+        return;
+      }
+      msgEl.textContent = '';
+      userEl.value = '';
+      passEl.value = '';
+      modal.style.display = '';
+
+      function cleanup(){
+        modal.style.display = 'none';
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+      }
+
+      function onCancel(){ cleanup(); }
+
+      function onOk(){
+        const uname = (userEl.value || '').trim();
+        const pwd = passEl.value || '';
+        if(!uname || !pwd){ msgEl.textContent = 'Enter admin username and password.'; return; }
+        // validate against stored users array
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const match = users.find(u => String(u.username).toLowerCase() === String(uname).toLowerCase());
+        if(!match){ msgEl.textContent = 'Admin user not found.'; return; }
+        if(match.role !== 'admin'){ msgEl.textContent = 'User is not an admin.'; return; }
+        try{
+          if(match.password !== btoa(pwd)) { msgEl.textContent = 'Invalid password.'; return; }
+        }catch(e){ msgEl.textContent = 'Error validating password.'; return; }
+        // success
+        cleanup();
+        try{ onApproved(); }catch(e){}
+      }
+
+      cancelBtn.addEventListener('click', onCancel);
+      okBtn.addEventListener('click', onOk);
+    }
+  </script>
+
+  <script>
+    // Sidebar wiring for Records page (authoritative admin check using users list)
+    document.addEventListener('DOMContentLoaded', function () {
+      const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+  const btnHome = document.getElementById('btnHome');
+  const btnAdd = document.getElementById('btnAddSales');
+  const btnRecords = document.getElementById('btnRecords');
+  const btnManage = document.getElementById('btnManageUsers');
+  if (btnHome) btnHome.addEventListener('click', () => location.href = 'index.html');
+  if (btnAdd) btnAdd.addEventListener('click', () => location.href = 'add-sales.html');
+  if (btnRecords) btnRecords.addEventListener('click', () => location.href = 'records.html');
+  if (btnManage) btnManage.addEventListener('click', () => location.href = 'manage-users.html');
+
+      // Determine admin status by consulting the authoritative `users` array
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      let isAdmin = false;
+      if (cur && cur.username) {
+        const match = users.find(u => String(u.username).toLowerCase() === String(cur.username).toLowerCase());
+        if (match) {
+          isAdmin = match.role === 'admin';
+        } else {
+          isAdmin = cur.role === 'admin';
+        }
+      }
+      if (btnManage) btnManage.style.display = isAdmin ? 'block' : 'none';
+
+      // Hide the nav button for the current page so the user doesn't see a button to navigate to the page they're already on
+      try{
+        const page = (location.pathname || '').split('/').pop() || 'index.html';
+        const mapping = { 'add-sales.html': 'btnAddSales', 'records.html': 'btnRecords', 'manage-users.html': 'btnManageUsers', 'index.html': 'btnHome' };
+        const hideId = mapping[page];
+        if(hideId){ const el = document.getElementById(hideId); if(el) el.style.display = 'none'; }
+      }catch(e){}
+
+      // Logout wiring (if the logout button exists on this page)
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', ()=>{ if(confirm('Are you sure you want to log out?')){ sessionStorage.removeItem('currentUser'); location.href='login.html'; }});
+    });
+  </script>
+  <script>
+  // Position the sidebar toggle slightly below the header dynamically (same behavior as index)
+  document.addEventListener('DOMContentLoaded', function(){
+    const toggle = document.getElementById('sidebarToggle');
+    const header = document.querySelector('header');
+    if(!toggle || !header) return;
+    function placeToggle(){
+      const rect = header.getBoundingClientRect();
+      const top = rect.bottom + 8 + window.scrollY;
+      toggle.style.position = 'absolute';
+      toggle.style.top = top + 'px';
+      toggle.style.left = '12px';
+      toggle.style.zIndex = 1001;
+    }
+    placeToggle();
+    window.addEventListener('resize', placeToggle);
+    window.addEventListener('scroll', placeToggle);
+  });
+  </script>
+  <script>
+    // Sidebar toggle behavior (hamburger)
+    document.addEventListener('DOMContentLoaded', function () {
+      const toggle = document.getElementById('sidebarToggle');
+      if (!toggle) return;
+      const body = document.body;
+      // Initialize from persisted state
+      try{
+        const stored = sessionStorage.getItem('sidebarCollapsed');
+        const initCollapsed = stored === 'true';
+        if(initCollapsed){ body.classList.add('sidebar-collapsed'); toggle.classList.add('active'); }
+      }catch(e){}
+      toggle.addEventListener('click', function () {
+        const isCollapsed = body.classList.toggle('sidebar-collapsed');
+        toggle.classList.toggle('active', isCollapsed);
+        try{ sessionStorage.setItem('sidebarCollapsed', isCollapsed ? 'true' : 'false'); }catch(e){}
+      });
+    });
+  </script>
+</html>

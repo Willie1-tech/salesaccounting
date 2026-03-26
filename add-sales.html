@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>$ Sales Accounting - Add Sales</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background: url('Accounting Aesthetic.jpg') center/cover no-repeat fixed;
+      background-color: #f5f7fa;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #074689;
+      color: white;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      box-sizing: border-box;
+      flex-wrap: wrap;
+    }
+
+    header img {
+      width: 35px;
+      height: 35px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      white-space: nowrap;
+    }
+
+    main {
+      padding: 15px;
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background-color: white;
+      box-sizing: border-box;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    #salesTable td, #productsTable td { 
+      color: #222; 
+    }
+
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 90%;
+      max-width: 100%;
+      padding: 6px;
+      text-align: center;
+      box-sizing: border-box;
+      font-size: 0.9rem;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 8px 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 0.95rem;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    #totalRevenue {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #222;
+    }
+    
+    .content-with-sidebar { 
+      background: rgba(255,255,255,0.92); 
+      padding: 15px; 
+      border-radius: 6px;
+      margin: 10px;
+    }
+
+    /* Hamburger styling */
+    .hamburger {
+      position: fixed;
+      left: 16px;
+      top: calc(var(--header-height, 50px) / 2);
+      transform: translateY(-50%);
+      width: 44px;
+      height: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px;
+      z-index: 110;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 3px;
+      background: #fff;
+      border-radius: 3px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* Sidebar styling */
+    .sidebar {
+      position: fixed;
+      left: 20px;
+      top: 70px;
+      width: 200px;
+      background: rgba(6, 43, 193, 0.04);
+      padding: 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar .nav-btn {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    body.sidebar-collapsed .sidebar {
+      transform: translateX(-280px);
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+      header img {
+        width: 30px;
+        height: 30px;
+      }
+      main {
+        padding: 12px;
+      }
+      table {
+        margin-top: 12px;
+        font-size: 0.85rem;
+      }
+      th, td {
+        padding: 6px;
+        font-size: 0.8rem;
+      }
+      input[type="number"], input[type="text"] {
+        width: 100%;
+        padding: 5px;
+      }
+      button {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 8px;
+      }
+      header h1 {
+        font-size: 1.1rem;
+      }
+      main {
+        padding: 8px;
+      }
+      table {
+        font-size: 0.75rem;
+      }
+      th, td {
+        padding: 4px;
+        font-size: 0.7rem;
+      }
+      input[type="number"], input[type="text"] {
+        width: 100%;
+        font-size: 16px;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+      }
+      .content-with-sidebar { 
+        margin: 5px;
+        padding: 10px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script>
+    // Redirect to login if user is not logged in
+    const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+    if (!currentUser) {
+      alert("Please log in first!");
+      location.href = "login.html";
+    }
+  </script>
+
+  <header style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3); flex-wrap: wrap; width: 100%; box-sizing: border-box;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <img src="logo.svg" alt="Sales Accounting Logo" style="width: 35px; height: 35px; max-width: 100%;" />
+      <h1 style="margin: 0; font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 600; color: #ffdf6c; letter-spacing: 1px; white-space: nowrap;">Add Daily Sales</h1>
+    </div>
+    <button id="logoutBtn" style="background: #0ec43f; color: white; border: none; border-radius: 8px; padding: 8px 15px; cursor: pointer; font-size: clamp(12px, 2vw, 14px); font-weight: 600; white-space: nowrap;">Logout</button>
+  </header>
+
+  <!-- Hamburger toggle -->
+  <button id="sidebarToggle" class="hamburger" aria-label="Toggle navigation">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- Left navigation panel -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <button class="nav-btn" id="btnHome">🏠 Home</button>
+    <button class="nav-btn" id="btnAddSales">➕ Add Sales</button>
+    <button class="nav-btn" id="btnRecords">📄 Records</button>
+    <button class="nav-btn" id="btnManageUsers" style="display:none">👥 Manage Users</button>
+  </aside>
+
+<!-- Logout Button -->
+<button id="logoutBtn" style="
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  background: #0ec43f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+">
+  Log Out
+</button>
+
+  <div class="content-with-sidebar">
+  <main>
+    <table id="salesTable">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Number of Products (Before)</th>
+          <th>Number of Products Added</th>
+          <th>Number of Products Sold</th>
+          <th>Cost per Product (KSh)</th>
+          <th>Products Remaining</th>
+          <th>Total Sales Value (KSh)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <button onclick="addRow()">Add New Row</button>
+     <button class="btn" onclick="saveData()">Submit</button>
+    <button onclick="clearAll()">Clear All</button>
+  <button onclick="openProductManager()">Manage Products</button>
+    
+    <div id="totalRevenue">Total Sales (All Products): KSh 0</div>
+    <a href="index.html">Home</a>
+</main>
+  </div>
+
+  <!-- Product Manager Panel -->
+  <div id="productManager" style="display:none; position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:9999;">
+    <div style="background:#fff; max-width:900px; margin:40px auto; padding:20px; border-radius:6px; position:relative;">
+      <button style="position:absolute; right:12px; top:12px;" onclick="closeProductManager()">Close</button>
+      <h2>Manage Products</h2>
+      <div>
+        <table id="productsTable" style="width:100%; border-collapse:collapse; margin-bottom:10px;">
+          <thead>
+            <tr style="background:#007bff; color:#fff;"><th>Name</th><th>Quantity</th><th>Cost (KSh)</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div style="margin-top:8px;">
+            <input id="newProductName" placeholder="Product name" />
+            <input id="newProductQty" type="number" min="0" step="0.25" value="0" style="width:100px;" />
+            <input id="newProductCost" type="number" min="0" step="0.01" value="0" style="width:120px;" />
+          <button onclick="addProductFromManager()">Add Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin approval modal for edits (asks for admin credentials) -->
+  <div id="adminApproveModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000;">
+    <div style="background:#fff; max-width:420px; margin:80px auto; padding:18px; border-radius:6px; color:#222;">
+      <h3 style="margin-top:0">Admin approval required</h3>
+      <p>Enter admin username and password to approve edits.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <input id="adminApproveUser" placeholder="Admin username" style="padding:8px;" />
+        <input id="adminApprovePass" type="password" placeholder="Admin password" style="padding:8px;" />
+        <div id="adminApproveMsg" style="color:#c00;font-size:0.95em;min-height:1.2em"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+          <button id="adminApproveCancel" style="padding:8px 12px;border:none;background:#6c757d;color:#fff;border-radius:4px;">Cancel</button>
+          <button id="adminApproveConfirm" style="padding:8px 12px;border:none;background:#28a745;color:#fff;border-radius:4px;">Approve</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple products + daily sales persistence, scoped per user.
+    // Keys used: 'products:<username>', 'salesData:<username>', 'salesDraft:<username>'
+    function getCurrentUsername(){
+      try{ const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null; return cur && cur.username ? String(cur.username).toLowerCase() : 'public'; }catch(e){return 'public';}
+    }
+    function userKey(ns){
+      const uname = encodeURIComponent(getCurrentUsername());
+      return ns + ':' + uname;
+    }
+
+    // Returns true when the currently-logged-in user is an admin (consults the authoritative users list)
+    function isAdminUser(){
+      try{
+        const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+        if(!cur || !cur.username) return false;
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const match = users.find(u=>String(u.username).toLowerCase() === String(cur.username).toLowerCase());
+        if(match) return match.role === 'admin';
+        return cur.role === 'admin';
+      }catch(e){ return false; }
+    }
+
+    function getProducts() {
+      return JSON.parse(localStorage.getItem(userKey('products')) || sessionStorage.getItem(userKey('products'))) || [];
+    }
+
+    function saveProducts(products) {
+      sessionStorage.setItem(userKey('products'), JSON.stringify(products));
+      localStorage.setItem(userKey('products'), JSON.stringify(products));
+    }
+
+    function getSalesData() {
+      return JSON.parse(localStorage.getItem(userKey('salesData')) || sessionStorage.getItem(userKey('salesData'))) || [];
+    }
+
+    function saveSalesData(data) {
+      sessionStorage.setItem(userKey('salesData'), JSON.stringify(data));
+      localStorage.setItem(userKey('salesData'), JSON.stringify(data));
+    }
+
+    // Create a new row; for product-backed rows we attach data-product-id attribute
+    function createRowFromProduct(product) {
+      const row = document.createElement('tr');
+      row.setAttribute('data-product-id', product.id);
+      row.innerHTML = `
+        <td><input type="text" value="${product.name}" placeholder="Product name" readonly></td>
+        <td><input type="number" min="0" step="0.25" value="${product.quantity}" ${isAdminUser() ? '' : 'readonly'}></td>
+        <td><input type="number" min="0" step="0.25" value="0" oninput="updateRow(this)"></td>
+        <td><input type="number" min="0" step="0.25" value="0" oninput="updateRow(this)"></td>
+        <td><input type="number" min="0" step="0.01" value="${product.cost || 0}" ${isAdminUser() ? '' : 'readonly'}></td>
+        <td><input type="number" min="0" step="0.25" value="${product.quantity}" readonly></td>
+        <td><input type="number" min="0" step="0.01" value="0.00" readonly></td>
+      `;
+      return row;
+    }
+
+    function createRow(data = {}) {
+      // data for non-product rows (new product entries or legacy)
+      // if isNew === true then allow editing the product name for brand-new rows
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><input type="text" value="${data.product || ''}" placeholder="Product name" ${data.__isNew ? '' : 'readonly'}></td>
+        <td><input type="number" min="0" step="0.25" value="${data.before || 0}" ${ (data.__isNew || isAdminUser()) ? '' : 'readonly' }></td>
+        <td><input type="number" min="0" step="0.25" value="${data.added || 0}" oninput="updateRow(this)"></td>
+        <td><input type="number" min="0" step="0.25" value="${data.sold || 0}" oninput="updateRow(this)"></td>
+        <td><input type="number" min="0" step="0.01" value="${data.cost || 0}" ${ (data.__isNew || isAdminUser()) ? '' : 'readonly' }></td>
+        <td><input type="number" min="0" step="0.25" value="${data.remaining || 0}" readonly></td>
+        <td><input type="number" min="0" step="0.01" value="${(data.totalValue || 0).toFixed ? (data.totalValue||0).toFixed(2) : data.totalValue || '0.00'}" readonly></td>
+      `;
+      return row;
+    }
+
+    // markRowDirty just triggers saveData when product name changes
+    function markRowDirty(input) {
+      // don't autosave products here; rely on submit
+      updateRow(input);
+    }
+
+    function addRow() {
+      const tbody = document.querySelector('#salesTable tbody');
+      // create an editable product name for brand-new rows
+      const r = createRow({ __isNew: true });
+      tbody.appendChild(r);
+    }
+
+    // Update a row when numbers change
+    function updateRow(input) {
+      const row = input.closest('tr');
+      // use floats to allow fractional quantities (quarters)
+      const before = parseFloat(row.cells[1].querySelector('input').value) || 0;
+      const added = parseFloat(row.cells[2].querySelector('input').value) || 0;
+      const sold = parseFloat(row.cells[3].querySelector('input').value) || 0;
+      const cost = parseFloat(row.cells[4].querySelector('input').value) || 0;
+
+      const remaining = before + added - sold;
+      const totalValue = sold * cost;
+
+      // format to two decimals for display (quarters are represented as .25/.50/.75)
+      row.cells[5].querySelector('input').value = (remaining >= 0 ? remaining : 0).toFixed(2);
+      row.cells[6].querySelector('input').value = totalValue.toFixed(2);
+
+      updateTotalRevenue();
+      // do not auto-save products here; but keep salesData updated for drafts
+      saveDraft();
+    }
+
+    function updateTotalRevenue() {
+      let total = 0;
+      const rows = document.querySelectorAll('#salesTable tbody tr');
+      rows.forEach(row => {
+        const value = parseFloat(row.cells[6].querySelector('input').value) || 0;
+        total += value;
+      });
+      document.getElementById('totalRevenue').innerText = "Total Sales (All Products): KSh " + total.toFixed(2);
+    }
+
+    // Save a draft of current table into sessionStorage and localStorage (not final submit)
+    function saveDraft() {
+      const rows = document.querySelectorAll('#salesTable tbody tr');
+      const data = [];
+      rows.forEach(row => {
+        data.push({
+          product: row.cells[0].querySelector('input').value,
+          before: Number(row.cells[1].querySelector('input').value) || 0,
+          added: Number(row.cells[2].querySelector('input').value) || 0,
+          sold: Number(row.cells[3].querySelector('input').value) || 0,
+          cost: Number(row.cells[4].querySelector('input').value) || 0,
+          remaining: Number(row.cells[5].querySelector('input').value) || 0,
+          totalValue: Number(row.cells[6].querySelector('input').value) || 0,
+          productId: row.getAttribute('data-product-id') || null
+        });
+      });
+      sessionStorage.setItem(userKey('salesDraft'), JSON.stringify(data));
+      localStorage.setItem(userKey('salesDraft'), JSON.stringify(data));
+    }
+
+    // On submit: record today's sales and update products permanently
+    function saveData() {
+      const products = getProducts();
+      const rows = document.querySelectorAll('#salesTable tbody tr');
+      const today = new Date().toISOString().slice(0,10);
+      const record = { date: today, rows: [] };
+
+      // First detect any new products (rows without productId but with a name)
+      const newProductNames = [];
+      rows.forEach(row => {
+        const pid = row.getAttribute('data-product-id');
+        const name = row.cells[0].querySelector('input').value.trim();
+        if (!pid && name) newProductNames.push(name);
+      });
+
+      let createNewProducts = false;
+      if (newProductNames.length > 0) {
+        const uniqueNames = Array.from(new Set(newProductNames));
+        const msg = `You are about to create ${uniqueNames.length} new product(s):\n- ${uniqueNames.join('\n- ')}\n\nCreate these as permanent products?`;
+        createNewProducts = confirm(msg);
+      }
+
+      // Now process each row and create/update products only if confirmed
+      rows.forEach(row => {
+        const name = row.cells[0].querySelector('input').value.trim();
+        const before = Number(row.cells[1].querySelector('input').value) || 0;
+        const added = Number(row.cells[2].querySelector('input').value) || 0;
+        const sold = Number(row.cells[3].querySelector('input').value) || 0;
+        const cost = Number(row.cells[4].querySelector('input').value) || 0;
+        const remaining = Number(row.cells[5].querySelector('input').value) || 0;
+        const totalValue = Number(row.cells[6].querySelector('input').value) || 0;
+        const pid = row.getAttribute('data-product-id');
+
+        if (pid) {
+          const p = products.find(x => String(x.id) === String(pid));
+          if (p) {
+            p.quantity = remaining;
+            p.cost = cost;
+            p.name = name || p.name;
+          }
+        } else {
+          // New product: create only if user confirmed
+          if (name && createNewProducts) {
+            const newId = Date.now() + Math.floor(Math.random()*1000);
+            products.push({ id: newId, name: name, quantity: remaining, cost: cost });
+            row.setAttribute('data-product-id', newId);
+          }
+        }
+
+        record.rows.push({ productId: row.getAttribute('data-product-id') || null, name, before, added, sold, cost, remaining, totalValue });
+      });
+
+  // Save updated products and salesData (scoped per user)
+  saveProducts(products);
+  const sales = getSalesData();
+  sales.push(record);
+  saveSalesData(sales);
+
+  // Clear draft for this user
+  sessionStorage.removeItem(userKey('salesDraft'));
+  localStorage.removeItem(userKey('salesDraft'));
+
+      if (newProductNames.length > 0 && !createNewProducts) {
+        alert('Sales submitted. New products were NOT created (you cancelled creation). Existing products were updated.');
+      } else {
+        alert('Sales submitted and product quantities updated.');
+      }
+
+      // Re-render table so 'before' fields show updated quantities
+      renderTableFromProducts();
+    }
+
+    function clearAll() {
+      if (confirm('Are you sure you want to clear all records and products for your account?')) {
+        sessionStorage.removeItem(userKey('salesData'));
+        sessionStorage.removeItem(userKey('products'));
+        sessionStorage.removeItem(userKey('salesDraft'));
+        document.querySelector('#salesTable tbody').innerHTML = '';
+        addRow();
+        updateTotalRevenue();
+      }
+    }
+
+    // Build table rows from products; if no products fall back to draft or salesData
+    function renderTableFromProducts() {
+      const tbody = document.querySelector('#salesTable tbody');
+      tbody.innerHTML = '';
+      const products = getProducts();
+      if (products.length > 0) {
+        products.forEach(p => tbody.appendChild(createRowFromProduct(p)));
+      } else {
+        // try draft
+  const draft = JSON.parse(sessionStorage.getItem(userKey('salesDraft'))) || [];
+        if (draft.length > 0) {
+          draft.forEach(d => tbody.appendChild(createRow(d)));
+        } else {
+          // fallback to last saved salesData
+          const sales = getSalesData();
+          if (sales.length > 0) {
+            const last = sales[sales.length - 1];
+            last.rows.forEach(r => tbody.appendChild(createRow(r)));
+          } else {
+            addRow();
+          }
+        }
+      }
+      updateTotalRevenue();
+    }
+
+    // Initialize page
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTableFromProducts();
+    });
+
+    // Product manager functions
+    function openProductManager() {
+      document.getElementById('productManager').style.display = 'block';
+      renderProductsList();
+    }
+
+    function closeProductManager() {
+      document.getElementById('productManager').style.display = 'none';
+    }
+
+    function renderProductsList() {
+      const products = getProducts();
+      const tbody = document.querySelector('#productsTable tbody');
+      tbody.innerHTML = '';
+      products.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input value="${p.name}" onchange="updateProductName(${p.id}, this.value)" /></td>
+          <td><input type="number" min="0" step="0.25" value="${p.quantity}" onchange="updateProductQty(${p.id}, this.value)" style="width:100px;"/></td>
+          <td><input type="number" min="0" step="0.01" value="${p.cost || 0}" onchange="updateProductCost(${p.id}, this.value)" style="width:120px;"/></td>
+          <td><button onclick="deleteProduct(${p.id})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addProductFromManager() {
+      const name = document.getElementById('newProductName').value.trim();
+      const qty = Number(document.getElementById('newProductQty').value) || 0;
+      const cost = Number(document.getElementById('newProductCost').value) || 0;
+      if (!name) return alert('Enter a product name');
+      const products = getProducts();
+      const id = Date.now() + Math.floor(Math.random()*1000);
+      products.push({ id, name, quantity: qty, cost });
+      saveProducts(products);
+      document.getElementById('newProductName').value = '';
+      document.getElementById('newProductQty').value = 0;
+      document.getElementById('newProductCost').value = 0;
+      renderProductsList();
+      renderTableFromProducts();
+    }
+
+    function updateProductName(id, value) {
+      const products = getProducts();
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      p.name = value;
+      saveProducts(products);
+      renderTableFromProducts();
+    }
+
+    function updateProductQty(id, value) {
+      const products = getProducts();
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      p.quantity = Number(value) || 0;
+      saveProducts(products);
+      renderTableFromProducts();
+    }
+
+    function updateProductCost(id, value) {
+      const products = getProducts();
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      p.cost = Number(value) || 0;
+      saveProducts(products);
+      renderTableFromProducts();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      let products = getProducts();
+      products = products.filter(x => String(x.id) !== String(id));
+      saveProducts(products);
+      renderProductsList();
+      renderTableFromProducts();
+    }
+
+  </script>
+  <script>
+    // Sidebar wiring for Add Sales page (authoritative admin check using users list)
+    document.addEventListener('DOMContentLoaded', function () {
+      const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+  const btnHome = document.getElementById('btnHome');
+  const btnAdd = document.getElementById('btnAddSales');
+  const btnRecords = document.getElementById('btnRecords');
+  const btnManage = document.getElementById('btnManageUsers');
+  if (btnHome) btnHome.addEventListener('click', () => location.href = 'index.html');
+  if (btnAdd) btnAdd.addEventListener('click', () => location.href = 'add-sales.html');
+  if (btnRecords) btnRecords.addEventListener('click', () => location.href = 'records.html');
+  if (btnManage) btnManage.addEventListener('click', () => location.href = 'manage-users.html');
+
+      // Determine admin status by consulting the authoritative `users` array
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      let isAdmin = false;
+      if (cur && cur.username) {
+        const match = users.find(u => String(u.username).toLowerCase() === String(cur.username).toLowerCase());
+        if (match) {
+          isAdmin = match.role === 'admin';
+        } else {
+          isAdmin = cur.role === 'admin';
+        }
+      }
+      if (btnManage) btnManage.style.display = isAdmin ? 'block' : 'none';
+
+      // Hide the nav button for the current page so the user doesn't see a button to navigate to the page they're already on
+      try{
+        const page = (location.pathname || '').split('/').pop() || 'index.html';
+        const mapping = { 'add-sales.html': 'btnAddSales', 'records.html': 'btnRecords', 'manage-users.html': 'btnManageUsers', 'index.html': 'btnHome' };
+        const hideId = mapping[page];
+        if(hideId){ const el = document.getElementById(hideId); if(el) el.style.display = 'none'; }
+      }catch(e){}
+
+      // Logout wiring (if the logout button exists on this page)
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', ()=>{ if(confirm('Are you sure you want to log out?')){ sessionStorage.removeItem('currentUser'); location.href='login.html'; }});
+    });
+  </script>
+  <script>
+  // Position the sidebar toggle slightly below the header dynamically (same behavior as index)
+  document.addEventListener('DOMContentLoaded', function(){
+    const toggle = document.getElementById('sidebarToggle');
+    const header = document.querySelector('header');
+    if(!toggle || !header) return;
+    function placeToggle(){
+      const rect = header.getBoundingClientRect();
+      const top = rect.bottom + 8 + window.scrollY;
+      toggle.style.position = 'absolute';
+      toggle.style.top = top + 'px';
+      toggle.style.left = '12px';
+      toggle.style.zIndex = 1001;
+    }
+    placeToggle();
+    window.addEventListener('resize', placeToggle);
+    window.addEventListener('scroll', placeToggle);
+  });
+  </script>
+  <script>
+    // Sidebar toggle behavior (hamburger)
+    document.addEventListener('DOMContentLoaded', function () {
+      const toggle = document.getElementById('sidebarToggle');
+      if (!toggle) return;
+      const body = document.body;
+      // Initialize from persisted state
+      try{
+        const stored = sessionStorage.getItem('sidebarCollapsed');
+        const initCollapsed = stored === 'true';
+        if(initCollapsed){ body.classList.add('sidebar-collapsed'); toggle.classList.add('active'); }
+      }catch(e){}
+      toggle.addEventListener('click', function () {
+        const isCollapsed = body.classList.toggle('sidebar-collapsed');
+        toggle.classList.toggle('active', isCollapsed);
+        try{ sessionStorage.setItem('sidebarCollapsed', isCollapsed ? 'true' : 'false'); }catch(e){}
+      });
+    });
+  </script>
+</body>
+</html>

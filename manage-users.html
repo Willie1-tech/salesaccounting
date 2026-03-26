@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>$ Sales Accounting - Manage Users</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: url('Stack of Taxation Files_ A stack of taxation files….jpg') center/cover no-repeat fixed;
+      background-color: #f5f7fa;
+      margin: 0;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    header {
+      background: #343a40;
+      color: #fff;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      box-sizing: border-box;
+      flex-wrap: wrap;
+    }
+    
+    header img {
+      width: 35px;
+      height: 35px;
+    }
+    
+    header h1 {
+      margin: 0;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      white-space: nowrap;
+    }
+    
+    main {
+      max-width: 1000px;
+      width: 100%;
+      margin: 15px auto;
+      padding: 12px;
+      background: #fff;
+      border-radius: 6px;
+      flex: 1;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    #usersTable td { 
+      color: #000 !important; 
+    }
+    
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    
+    th {
+      background: #007bff;
+      color: #fff;
+    }
+    
+    input, select {
+      padding: 6px;
+      margin-right: 8px;
+      font-size: 0.9rem;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    
+    .actions button {
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    
+    .notice {
+      color: #666;
+      margin-top: 10px;
+      font-size: 0.9em;
+    }
+    
+    .top-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    
+    .btn-primary {
+      background: #007bff;
+      color: #fff;
+    }
+    
+    .btn-danger {
+      background: #dc3545;
+      color: #fff;
+    }
+    
+    .btn-secondary {
+      background: #6c757d;
+      color: #fff;
+    }
+
+    /* Hamburger styling */
+    .hamburger {
+      position: fixed;
+      left: 16px;
+      top: calc(var(--header-height, 50px) / 2);
+      transform: translateY(-50%);
+      width: 44px;
+      height: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px;
+      z-index: 110;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 3px;
+      background: #fff;
+      border-radius: 3px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* Sidebar styling */
+    .sidebar {
+      position: fixed;
+      left: 20px;
+      top: 70px;
+      width: 200px;
+      background: rgba(6, 43, 193, 0.04);
+      padding: 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar .nav-btn {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    body.sidebar-collapsed .sidebar {
+      transform: translateX(-280px);
+    }
+      header {
+        padding: 10px;
+        gap: 10px;
+      }
+      header img {
+        width: 30px;
+        height: 30px;
+      }
+      main {
+        margin: 10px auto;
+        padding: 10px;
+      }
+      th, td {
+        padding: 6px;
+        font-size: 0.8rem;
+      }
+      input, select {
+        padding: 5px;
+        font-size: 0.8rem;
+      }
+      .btn {
+        padding: 5px 8px;
+        font-size: 0.8rem;
+      }
+    
+
+    @media (max-width: 480px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 8px;
+      }
+      header h1 {
+        font-size: 1.1rem;
+      }
+      main {
+        margin: 8px auto;
+        padding: 8px;
+        border-radius: 4px;
+      }
+      table {
+        font-size: 0.75rem;
+      }
+      th, td {
+        padding: 4px;
+        font-size: 0.7rem;
+      }
+      input, select {
+        width: 100%;
+        padding: 8px;
+        margin-right: 0;
+        margin-bottom: 5px;
+        font-size: 16px;
+      }
+      .top-row {
+        flex-direction: column;
+        gap: 5px;
+      }
+      .btn {
+        width: 100%;
+        padding: 8px;
+        margin-right: 0;
+        margin-bottom: 5px;
+      }
+    }
+  </style>
+<body>
+  <header style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3); flex-wrap: wrap; width: 100%; box-sizing: border-box;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <img src="logo.svg" alt="Sales Accounting Logo" style="width: 35px; height: 35px; max-width: 100%;" />
+      <h1 style="margin: 0; font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 600; color: #ffdf6c; letter-spacing: 1px; white-space: nowrap;">Admin — Manage Users</h1>
+    </div>
+    <button id="logoutBtn" style="background: #0ec43f; color: white; border: none; border-radius: 8px; padding: 8px 15px; cursor: pointer; font-size: clamp(12px, 2vw, 14px); font-weight: 600; white-space: nowrap;">Logout</button>
+  </header>
+
+  <!-- Hamburger toggle -->
+  <button id="sidebarToggle" class="hamburger" aria-label="Toggle navigation">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- Left navigation panel -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <button class="nav-btn" id="btnHome">🏠 Home</button>
+    <button class="nav-btn" id="btnAddSales">➕ Add Sales</button>
+    <button class="nav-btn" id="btnRecords">📄 Records</button>
+    <button class="nav-btn" id="btnManageUsers" style="display:none">👥 Manage Users</button>
+  </aside>
+
+  <!-- Edit user modal (hidden) -->
+  <div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999;">
+    <div style="background:#fff; max-width:520px; margin:80px auto; padding:18px; border-radius:6px; position:relative; color:#222;">
+      <h2>Edit User</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        <label>Username <input id="editUsername" type="text" style="width:100%;padding:6px;"/></label>
+
+        <div>
+          <label style="font-weight:600;margin-bottom:6px;display:block;">Change password (optional)</label>
+          <input id="editNewPassword" type="password" placeholder="New password (leave blank to keep)" style="width:100%;padding:6px;"/>
+          <input id="editConfirmPassword" type="password" placeholder="Confirm new password" style="width:100%;padding:6px;margin-top:6px;"/>
+          <div id="pwdStrength" style="margin-top:6px;font-size:0.9em;color:#333;"></div>
+          <div id="pwdMessage" style="margin-top:6px;font-size:0.9em;color:#d9534f;"></div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;"><input id="editIsAdmin" type="checkbox"/> Admin</label>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+        <button id="editCancel" class="btn btn-secondary">Cancel</button>
+        <button id="editSave" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-with-sidebar">
+  <main>
+    <div class="top-row">
+      <input id="username" placeholder="Username" />
+      <input id="password" placeholder="Password" type="password" />
+      <select id="role">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button class="btn btn-primary" id="addBtn">Add User</button>
+      <button class="btn btn-secondary" id="importBtn">Import sample</button>
+      <button class="btn btn-primary" id="promoteBtn" style="display:none;margin-left:6px;background:#28a745">Promote current user to Admin</button>
+      <a href="index.html" style="margin-left:auto; align-self:center; text-decoration:none;color:#007bff">← Home</a>
+    </div>
+
+    <div style="margin-top:12px">
+      <table id="usersTable">
+        <thead>
+          <tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Simple client-side user management with persistent localStorage
+    const USERS_KEY = 'users';
+
+    function getUsers(){
+      return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    }
+    function saveUsers(users){
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function renderUsers(){
+      const tbody = document.querySelector('#usersTable tbody');
+      tbody.innerHTML = '';
+      const users = getUsers();
+      if(users.length === 0){
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="4" style="text-align:center;color:#666">No users yet</td>';
+        tbody.appendChild(tr);
+        return;
+      }
+      users.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(u.username)}</td>
+          <td>${escapeHtml(u.role)}</td>
+          <td>${u.created || ''}</td>
+          <td class="actions">
+            <button class="btn btn-primary" onclick="openEditModal('${u.id}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteUser('${u.id}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c];});
+    }
+
+    function addUser(){
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      if(!username){ return alert('Enter username'); }
+      if(!password){ return alert('Enter password'); }
+      const users = getUsers();
+      if(users.some(u => u.username.toLowerCase() === username.toLowerCase())){
+        return alert('Username already exists');
+      }
+      const id = Date.now().toString(36) + Math.floor(Math.random()*1000);
+      const encoded = btoa(password);
+      users.push({ id, username, password: encoded, role, created: new Date().toLocaleString() });
+      saveUsers(users);
+      document.getElementById('username').value='';
+      document.getElementById('password').value='';
+      renderUsers();
+      alert('User added');
+    }
+
+    function editUser(id){
+      const users = getUsers();
+      const u = users.find(x => x.id === id);
+      if(!u) return alert('User not found');
+
+      // Toggle role between 'admin' and 'user'
+      const currentRole = u.role === 'admin' ? 'admin' : 'user';
+      const newRole = currentRole === 'admin' ? 'user' : 'admin';
+      const confirmMsg = `Change role for ${u.username} from ${currentRole.toUpperCase()} to ${newRole.toUpperCase()}?`;
+      if(!confirm(confirmMsg)) return;
+      u.role = newRole;
+      saveUsers(users);
+      renderUsers();
+      alert(`User ${u.username} role changed to ${u.role}`);
+    }
+
+    function deleteUser(id){
+      if(!confirm('Delete this user?')) return;
+      let users = getUsers();
+      users = users.filter(u => u.id !== id);
+      saveUsers(users);
+      renderUsers();
+    }
+
+    // Edit modal helpers
+    let _editingUserId = null;
+    function openEditModal(id){
+      const users = getUsers();
+      const u = users.find(x => x.id === id);
+      if(!u) return alert('User not found');
+      _editingUserId = id;
+      document.getElementById('editUsername').value = u.username;
+      document.getElementById('editIsAdmin').checked = (u.role === 'admin');
+      document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeEditModal(){
+      _editingUserId = null;
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    // modal button handlers
+    document.getElementById('editCancel').addEventListener('click', function(e){
+      e.preventDefault(); closeEditModal();
+    });
+
+    // Password strength helper
+    function passwordStrengthInfo(pwd){
+      if(!pwd) return { valid: true, message: '' };
+      const requirements = [
+        { ok: pwd.length >= 8, msg: 'at least 8 characters' },
+        { ok: /[a-z]/.test(pwd), msg: 'a lowercase letter' },
+        { ok: /[A-Z]/.test(pwd), msg: 'an uppercase letter' },
+        { ok: /[0-9]/.test(pwd), msg: 'a number' },
+        { ok: /[^A-Za-z0-9]/.test(pwd), msg: 'a special character' }
+      ];
+      const missing = requirements.filter(r => !r.ok).map(r => r.msg);
+      const valid = missing.length === 0;
+      const score = requirements.reduce((s,r)=> s + (r.ok?1:0), 0);
+      let desc = valid ? 'Strong password' : 'Missing: ' + missing.join(', ');
+      return { valid, message: desc, score };
+    }
+
+    const newPwdEl = document.getElementById('editNewPassword');
+    const confirmPwdEl = document.getElementById('editConfirmPassword');
+    const pwdStrengthEl = document.getElementById('pwdStrength');
+    const pwdMessageEl = document.getElementById('pwdMessage');
+    const saveBtn = document.getElementById('editSave');
+
+    function updatePwdUI(){
+      const newPwd = newPwdEl.value || '';
+      const conf = confirmPwdEl.value || '';
+      const info = passwordStrengthInfo(newPwd);
+      // strength text
+      if(!newPwd){
+        pwdStrengthEl.textContent = '';
+        pwdMessageEl.textContent = '';
+        saveBtn.disabled = false;
+        return;
+      }
+      pwdStrengthEl.textContent = info.message + (info.valid ? ' ✅' : ' ❌');
+      // match check
+      if(!info.valid){
+        pwdMessageEl.textContent = 'Password does not meet strength requirements.';
+        saveBtn.disabled = true;
+        return;
+      }
+      if(conf && newPwd !== conf){
+        pwdMessageEl.textContent = 'Passwords do not match.';
+        saveBtn.disabled = true;
+        return;
+      }
+      pwdMessageEl.textContent = '';
+      saveBtn.disabled = false;
+    }
+
+    newPwdEl.addEventListener('input', updatePwdUI);
+    confirmPwdEl.addEventListener('input', updatePwdUI);
+
+    document.getElementById('editSave').addEventListener('click', function(e){
+      e.preventDefault();
+      if(!_editingUserId) return closeEditModal();
+      const users = getUsers();
+      const u = users.find(x => x.id === _editingUserId);
+      if(!u) return alert('User not found');
+      const newName = document.getElementById('editUsername').value.trim();
+      const newPass = newPwdEl.value || '';
+      const confirmPass = confirmPwdEl.value || '';
+      const isAdmin = document.getElementById('editIsAdmin').checked;
+
+      if(!newName){ alert('Username cannot be empty'); return; }
+      // check duplicates
+      if(users.some(x => x.id !== _editingUserId && x.username.toLowerCase() === newName.toLowerCase())){
+        return alert('Another user has that username');
+      }
+
+      // If a new password is provided, enforce strength and confirmation
+      if(newPass){
+        const info = passwordStrengthInfo(newPass);
+        if(!info.valid){
+          pwdMessageEl.textContent = 'Password does not meet strength requirements: ' + info.message;
+          return;
+        }
+        if(newPass !== confirmPass){
+          pwdMessageEl.textContent = 'Passwords do not match.';
+          return;
+        }
+        u.password = btoa(newPass);
+      }
+
+      u.username = newName;
+      u.role = isAdmin ? 'admin' : 'user';
+      saveUsers(users);
+      renderUsers();
+      closeEditModal();
+      alert('User updated');
+    });
+
+    document.getElementById('addBtn').addEventListener('click', addUser);
+
+    document.getElementById('importBtn').addEventListener('click', ()=>{
+      // sample users for convenience
+      const sample = [
+        { id: 'a1', username:'admin', password: btoa('admin123'), role:'admin', created: new Date().toLocaleString() },
+        { id: 'u1', username:'user', password: btoa('user123'), role:'user', created: new Date().toLocaleString() }
+      ];
+      saveUsers(sample);
+      renderUsers();
+      alert('Sample users imported (admin/user). Change passwords after import.)');
+    });
+
+    // Show a promote button if a logged-in currentUser exists but is not present in `users`
+    const promoteBtn = document.getElementById('promoteBtn');
+    function updatePromoteButton(){
+      if(!promoteBtn) return;
+      const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+      const users = getUsers();
+      if(cur && cur.username){
+        const found = users.some(u => String(u.username).toLowerCase() === String(cur.username).toLowerCase());
+        if(!found){
+          promoteBtn.style.display = 'inline-block';
+          return;
+        }
+      }
+      promoteBtn.style.display = 'none';
+    }
+
+    if(promoteBtn){
+      promoteBtn.addEventListener('click', function(){
+        const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+        if(!cur || !cur.username) return alert('No logged-in user found');
+        if(!confirm(`Create local admin account for '${cur.username}'? This will add them to the local users list with role 'admin'.`)) return;
+        const users = getUsers();
+        // create a user with empty password (base64 empty string) so they exist locally
+        const id = Date.now().toString(36) + Math.floor(Math.random()*1000);
+        users.push({ id, username: cur.username, password: btoa(''), role: 'admin', created: new Date().toLocaleString() });
+        saveUsers(users);
+        renderUsers();
+        updatePromoteButton();
+        alert(`Local admin '${cur.username}' created.`);
+      });
+    }
+
+    // ensure promote button visibility on initial load
+    updatePromoteButton();
+
+    // initial render
+    renderUsers();
+  </script>
+  <!-- Logout Button -->
+<button id="logoutBtn" style="
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 14px;
+">
+  Log Out
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+
+  // Redirect if no user is logged in
+  if (!currentUser) {
+    alert("Please log in first!");
+    location.href = "login.html";
+    return;
+  }
+
+  // Handle logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    if (confirm("Are you sure you want to log out?")) {
+      sessionStorage.removeItem("currentUser");
+      alert("You have been logged out.");
+      location.href = "login.html";
+    }
+  });
+});
+</script>
+
+<script>
+// Sidebar wiring for Manage Users page
+document.addEventListener('DOMContentLoaded', function () {
+  const cur = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+  const btnAdd = document.getElementById('btnAddSales');
+  const btnRecords = document.getElementById('btnRecords');
+  const btnManage = document.getElementById('btnManageUsers');
+  const btnHome = document.getElementById('btnHome');
+  if (btnHome) btnHome.addEventListener('click', () => location.href = 'index.html');
+  if (btnAdd) btnAdd.addEventListener('click', () => location.href = 'add-sales.html');
+  if (btnRecords) btnRecords.addEventListener('click', () => location.href = 'records.html');
+  if (btnManage) btnManage.addEventListener('click', () => location.href = 'manage-users.html');
+
+  // Determine admin status by consulting the authoritative `users` array
+  const users = JSON.parse(localStorage.getItem('users')) || [];
+  let isAdmin = false;
+  if (cur && cur.username) {
+    const match = users.find(u => String(u.username).toLowerCase() === String(cur.username).toLowerCase());
+    if (match) {
+      isAdmin = match.role === 'admin';
+    } else {
+      isAdmin = cur.role === 'admin';
+    }
+  }
+  if (btnManage) btnManage.style.display = isAdmin ? 'block' : 'none';
+
+  // Logout wiring (if the logout button exists on this page)
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', ()=>{ if(confirm('Are you sure you want to log out?')){ sessionStorage.removeItem('currentUser'); location.href='login.html'; }});
+
+  // Hide the nav button for the current page so the user doesn't see a button to navigate to the page they're already on
+  try{
+    const page = (location.pathname || '').split('/').pop() || 'index.html';
+    const mapping = { 'add-sales.html': 'btnAddSales', 'records.html': 'btnRecords', 'manage-users.html': 'btnManageUsers', 'index.html': 'btnHome' };
+    const hideId = mapping[page];
+    if(hideId){ const el = document.getElementById(hideId); if(el) el.style.display = 'none'; }
+  }catch(e){}
+});
+</script>
+<script>
+// Position the sidebar toggle slightly below the header dynamically (same behavior as index)
+document.addEventListener('DOMContentLoaded', function(){
+  const toggle = document.getElementById('sidebarToggle');
+  const header = document.querySelector('header');
+  if(!toggle || !header) return;
+  function placeToggle(){
+    const rect = header.getBoundingClientRect();
+    const top = rect.bottom + 8 + window.scrollY;
+    toggle.style.position = 'absolute';
+    toggle.style.top = top + 'px';
+    toggle.style.left = '12px';
+    toggle.style.zIndex = 1001;
+  }
+  placeToggle();
+  window.addEventListener('resize', placeToggle);
+  window.addEventListener('scroll', placeToggle);
+});
+</script>
+<script>
+// Sidebar toggle behavior (hamburger)
+document.addEventListener('DOMContentLoaded', function () {
+  const toggle = document.getElementById('sidebarToggle');
+  if (!toggle) return;
+  const body = document.body;
+  // Initialize from persisted state
+  try{
+    const stored = sessionStorage.getItem('sidebarCollapsed');
+    const initCollapsed = stored === 'true';
+    if(initCollapsed){ body.classList.add('sidebar-collapsed'); toggle.classList.add('active'); }
+  }catch(e){}
+  toggle.addEventListener('click', function () {
+    const isCollapsed = body.classList.toggle('sidebar-collapsed');
+    toggle.classList.toggle('active', isCollapsed);
+    try{ sessionStorage.setItem('sidebarCollapsed', isCollapsed ? 'true' : 'false'); }catch(e){}
+  });
+});
+</script>
+
+</body>
+</html>
